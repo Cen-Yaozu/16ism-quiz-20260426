@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>16题主义定位测试</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230f2f2f'/%3E%3Cpath d='M18 20h28v5H18zm0 10h20v5H18zm0 10h28v5H18z' fill='%23f6f1e8'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --ink: #14201f;
+      --muted: #657371;
+      --paper: #f4f6ef;
+      --panel: rgba(255, 255, 255, 0.88);
+      --line: #d7ddd4;
+      --deep: #0f2f2f;
+      --teal: #1c756d;
+      --moss: #7a8f39;
+      --rust: #b45c33;
+      --soft: #e7efe7;
+      --shadow: 0 24px 70px rgba(15, 47, 47, 0.16);
+      --sans: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --serif: "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 4% 8%, rgba(28,117,109,.18), transparent 32rem),
+        radial-gradient(circle at 92% 4%, rgba(180,92,51,.16), transparent 34rem),
+        linear-gradient(135deg, #f6f7f1 0%, #edf3eb 52%, #f6f1e8 100%);
+    }
+
+    button, input { font: inherit; }
+    .shell { width: min(1180px, calc(100vw - 28px)); margin: 0 auto; padding: 24px 0 42px; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(15,47,47,.16);
+      border-radius: 34px;
+      background:
+        linear-gradient(120deg, rgba(255,255,255,.94), rgba(255,255,255,.62)),
+        repeating-linear-gradient(90deg, rgba(15,47,47,.045) 0 1px, transparent 1px 42px);
+      box-shadow: var(--shadow);
+      padding: clamp(22px, 5vw, 54px);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -90px;
+      bottom: -120px;
+      width: 360px;
+      height: 360px;
+      border-radius: 999px;
+      background: conic-gradient(from 180deg, rgba(28,117,109,.2), rgba(122,143,57,.22), rgba(180,92,51,.18), rgba(28,117,109,.2));
+      filter: blur(1px);
+    }
+
+    .hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1.1fr .9fr; gap: 26px; align-items: end; }
+    .kicker { display: inline-flex; gap: 10px; align-items: center; color: var(--deep); font-size: 13px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+    .kicker::before { content: ""; width: 34px; height: 2px; border-radius: 999px; background: var(--teal); }
+    h1 { margin: 15px 0 12px; max-width: 760px; font-family: var(--serif); font-size: clamp(38px, 7vw, 76px); line-height: .96; letter-spacing: -.055em; }
+    .lead { margin: 0; max-width: 760px; color: #40514e; font-size: clamp(15px, 2vw, 19px); line-height: 1.82; }
+    .hero-card { border: 1px solid rgba(15,47,47,.14); border-radius: 24px; background: rgba(255,255,255,.68); padding: 18px; }
+    .hero-card b { display: block; font-family: var(--serif); font-size: 24px; color: var(--deep); }
+    .hero-card span { display: block; margin-top: 8px; color: var(--muted); line-height: 1.7; }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; margin-top: 18px; align-items: start; }
+    .panel { border: 1px solid var(--line); border-radius: 28px; background: var(--panel); box-shadow: 0 18px 58px rgba(15,47,47,.1); backdrop-filter: blur(18px); }
+    .quiz { padding: 20px; }
+    .side { position: sticky; top: 16px; padding: 18px; }
+    .section-title { margin: 0; font-family: var(--serif); font-size: 28px; letter-spacing: -.025em; }
+    .hint { margin: 8px 0 0; color: var(--muted); line-height: 1.65; font-size: 14px; }
+
+    .progress-line { margin: 16px 0 0; height: 9px; border-radius: 999px; overflow: hidden; background: #dfe7dd; }
+    .progress-line span { display: block; width: 0%; height: 100%; background: linear-gradient(90deg, var(--teal), var(--moss), var(--rust)); transition: width .18s ease; }
+    .progress-text { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; margin-top: 8px; }
+
+    .question-list { display: grid; gap: 14px; margin-top: 18px; }
+    .question {
+      border: 1px solid rgba(215,221,212,.92);
+      border-radius: 24px;
+      background: rgba(255,255,255,.78);
+      overflow: hidden;
+    }
+    .question-head { display: grid; grid-template-columns: 54px 1fr; gap: 14px; padding: 18px 18px 10px; align-items: start; }
+    .number {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      background: #102f2f;
+      color: white;
+      font-weight: 900;
+      box-shadow: 0 12px 24px rgba(15,47,47,.18);
+    }
+    .question p { margin: 0; font-family: var(--serif); font-size: clamp(18px, 2.1vw, 22px); line-height: 1.62; color: #1b2b29; }
+    .options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 8px 18px 18px; }
+    .option { position: relative; }
+    .option input { position: absolute; opacity: 0; pointer-events: none; }
+    .option span {
+      display: grid;
+      min-height: 54px;
+      place-items: center;
+      text-align: center;
+      border: 1px solid #d4ddd2;
+      border-radius: 16px;
+      background: #fbfcf7;
+      color: #31423f;
+      padding: 8px 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 850;
+      line-height: 1.25;
+      transition: transform .14s ease, border-color .14s ease, background .14s ease;
+    }
+    .option span:hover { transform: translateY(-1px); }
+    .option input:checked + span { background: var(--soft); border-color: rgba(28,117,109,.72); color: var(--deep); box-shadow: inset 0 0 0 1px rgba(28,117,109,.16); }
+
+    .actions { display: grid; grid-template-columns: 1.2fr .8fr; gap: 10px; margin-top: 16px; }
+    .btn {
+      border: 0;
+      border-radius: 17px;
+      background: var(--deep);
+      color: white;
+      padding: 13px 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 14px 30px rgba(15,47,47,.18);
+    }
+    .btn.secondary { background: #fff; color: var(--deep); border: 1px solid #ccd8cf; box-shadow: none; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+    .axis-list { display: grid; gap: 14px; margin-top: 16px; }
+    .axis { border: 1px solid #d7ddd4; border-radius: 18px; background: rgba(255,255,255,.72); padding: 13px; }
+    .axis-top { display: flex; justify-content: space-between; gap: 10px; font-weight: 900; color: var(--deep); }
+    .axis-track { position: relative; height: 12px; margin: 11px 0 8px; border-radius: 999px; background: linear-gradient(90deg, #1c756d 0 50%, #cfd9ce 50% 100%); overflow: hidden; }
+    .axis-track i { position: absolute; top: -2px; width: 4px; height: 16px; border-radius: 999px; background: var(--rust); left: 50%; transition: left .18s ease; }
+    .axis-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+
+    .result { display: none; margin-top: 18px; padding: 0; overflow: hidden; }
+    .result.show { display: block; }
+    .result-hero { padding: 24px; background: linear-gradient(135deg, #102f2f, #1c756d); color: white; }
+    .result-hero small { opacity: .78; font-weight: 900; letter-spacing: .1em; }
+    .result-hero h2 { margin: 10px 0 6px; font-family: var(--serif); font-size: clamp(32px, 5vw, 56px); line-height: 1; letter-spacing: -.045em; }
+    .result-hero p { margin: 0; opacity: .86; font-size: 17px; }
+    .result-body { padding: 22px; background: white; font-family: var(--serif); font-size: 16px; line-height: 1.86; }
+    .result-body h2 { display: none; }
+    .result-body h3 { margin: 26px 0 8px; color: var(--deep); font-family: var(--serif); font-size: 22px; }
+    .result-body p { margin: 10px 0; }
+    .result-body blockquote { margin: 14px 0; padding: 12px 14px; border-left: 4px solid var(--rust); border-radius: 12px; background: #f9f3ed; color: #5b463d; }
+    .result-body strong { color: var(--deep); }
+    .rank-list { display: grid; gap: 8px; margin-top: 12px; }
+    .rank { display: flex; justify-content: space-between; gap: 10px; border: 1px solid #d7ddd4; border-radius: 14px; padding: 10px 12px; background: rgba(255,255,255,.78); font-weight: 850; }
+    .rank span:last-child { color: var(--teal); }
+    .toast { position: fixed; right: 18px; bottom: 18px; z-index: 20; transform: translateY(16px); opacity: 0; pointer-events: none; border-radius: 18px; padding: 13px 15px; background: var(--deep); color: white; box-shadow: var(--shadow); transition: opacity .18s ease, transform .18s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 980px) {
+      .hero-inner, .layout { grid-template-columns: 1fr; }
+      .side { position: relative; top: auto; }
+    }
+    @media (max-width: 680px) {
+      .shell { width: min(100vw - 18px, 1180px); padding-top: 9px; }
+      .hero, .panel { border-radius: 23px; }
+      .question-head { grid-template-columns: 1fr; }
+      .options { grid-template-columns: 1fr; }
+      .actions { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-inner">
+        <div>
+          <div class="kicker">16 Questions</div>
+          <h1>主义定位测试</h1>
+          <p class="lead">这是一份轻量化 16 题测试，用四条价值主轴生成你的哲学倾向结果。请按第一感觉作答，不需要追求“正确”。</p>
+        </div>
+        <div class="hero-card">
+          <b>作答说明</b>
+          <span>想象自己在没有外界压力的放松状态下作答。遇到拿不准的题，按第一反应选择。完成 16 题后会自动生成结果分析。</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <form class="panel quiz" id="quizForm">
+        <h2 class="section-title">开始答题</h2>
+        <p class="hint">每题使用同一组答案：非常同意、同意、中立、不太同意、非常不同意。</p>
+        <div class="progress-line"><span id="progressBar"></span></div>
+        <div class="progress-text"><span id="progressText">已完成 0 / 16</span><span id="saveText">自动保存中</span></div>
+        <div class="question-list" id="questionList"></div>
+        <div class="actions">
+          <button class="btn" type="button" id="submitBtn" disabled>查看我的结果</button>
+          <button class="btn secondary" type="button" id="resetBtn">清空重答</button>
+        </div>
+      </form>
+
+      <aside class="panel side">
+        <h2 class="section-title">四条主轴</h2>
+        <p class="hint">你的结果由四组倾向共同决定，而不是单题决定。</p>
+        <div class="axis-list" id="axisList"></div>
+        <div class="rank-list" id="rankList"></div>
+        <div class="actions">
+          <button class="btn secondary" type="button" id="copyBtn">复制结果</button>
+          <button class="btn secondary" type="button" id="downloadBtn">下载结果</button>
+        </div>
+      </aside>
+    </section>
+
+    <section class="panel result" id="resultPanel">
+      <div class="result-hero">
+        <small>YOUR RESULT</small>
+        <h2 id="resultTitle">等待作答</h2>
+        <p id="resultTagline">完成 16 题后显示。</p>
+      </div>
+      <div class="result-body" id="resultBody"></div>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const QUESTIONS = [{"id":1,"text":"即使现实有很多混乱和反复，我仍然相信人生和世界背后有某种值得依凭的意义。","axis":["meaning","意义"]},{"id":2,"text":"放到更大的时间尺度里看，人们努力追求的大多数目标，其实并没有真正意义。","axis":["nihil","虚无"]},{"id":3,"text":"我觉得人活着不只是为了把日子过下去，而是应该回应某种更深的方向或召唤。","axis":["meaning","意义"]},{"id":4,"text":"活着本身更像是一场偶然，没有必要给人生附加太多“必须完成”的意义。","axis":["nihil","虚无"]},{"id":5,"text":"遇到重要问题时，我通常更相信把道理和逻辑整理清楚，而不是先跟着感觉走。","axis":["reason","理性"]},{"id":6,"text":"很多时候，我自己的直觉和感受，比一套讲得很完整的道理更值得相信。","axis":["feeling","感性"]},{"id":7,"text":"即使情绪很强，我也更希望先想明白，再决定怎么反应。","axis":["reason","理性"]},{"id":8,"text":"真正重要的判断，往往不是靠分析得出的，而是靠当下那种说不清但很真的感觉。","axis":["feeling","感性"]},{"id":9,"text":"我更安心的世界，是规则清楚、结构稳定、大家大致按同一套标准来做事。","axis":["order","秩序"]},{"id":10,"text":"一个健康的世界，本来就应该允许不同价值观和不同生活方式长期并存。","axis":["plural","多元"]},{"id":11,"text":"我不太能接受“什么都可以、什么都成立”的状态，那会让我觉得世界太散了。","axis":["order","秩序"]},{"id":12,"text":"只要不同的人都能按自己的方式生活，世界没有必要追求过分统一。","axis":["plural","多元"]},{"id":13,"text":"一个人真正能站得住，往往不是只靠自己，而是靠他所在的关系、传统和共同体。","axis":["community","共同体"]},{"id":14,"text":"只要不伤害别人，我的人生首先应该由我自己来定义，而不是由任何集体来规定。","axis":["individual","个体"]},{"id":15,"text":"为了家人、团队或更大的共同目标，个人主动让出一部分自由和空间是可以接受的。","axis":["community","共同体"]},{"id":16,"text":"我最不能接受的，就是为了所谓大局而长期压住自己真实想要的人生。 ---","axis":["individual","个体"]}];
+    const RESULTS = [{"id":1,"name":"实用主义者","title":"实用主义者","tagline":"有效问题的解决者","markdown":"## 实用主义者\n\n### TA 的哲学倾向最可能是\n\n**实用主义者**  \n`[四轴百分比分布自动填入]`\n\n**你是「实用主义者」—— 有效问题的解决者**\n\n### 来源与背景\n\n实用主义诞生于 19—20 世纪的美国哲学，核心是：有用即真理。它不执着于抽象本体，只相信能落地、能解决问题、能产生真实效果的观念与方法。\n\n### 你如何看待自己\n\n你不追求纯粹的理念姿态，更相信行动与结果。自我价值不在于你想得多漂亮，而在于你能否把判断变成现实、把问题变成答案。你是下场做事的人，不是旁观议论的人。\n\n> 柔和建议：偶尔允许自己 “没用” 一会儿，人生不只有效率。\n\n### 你如何处事\n\n你务实、直接、重效率。关系与合作先看能否运转、能否推进、能否共赢。不爱空谈原则、不耗在无意义争执，一旦发现只消耗不建设，会果断止损、及时转向。\n\n> 柔和建议：不必每次都立刻止损，给关系一点慢下来的空间。\n\n### 你如何看待世界、社会、人生\n\n世界是不断出现问题的现实场，没有标准答案，只有不断求解、不断校准。社会规则的价值在于有用，人生不是服从宏大叙事，而是在现实里一步步把路走通。\n\n> 柔和建议：允许有些事没有答案，有些路没有最优解。\n\n### 灵魂底色\n\n你清醒、落地、不空想，自带解决问题的力量。别人一眼能感到：这个人靠谱、能扛事、真的会去做。\n\n### 风险与反噬\n\n过度追求 “有效”，容易轻视慢、无用、纯粹、不可量化的事物。把人、关系、审美都工具化，最后擅长解决一切，却忘了自己为何出发。\n\n> 柔和建议：每周留一点时间，只为开心而活，不为结果。\n\n---"},{"id":2,"name":"存在主义者","title":"存在主义者","tagline":"自我命运的执笔人","markdown":"## 存在主义者\n\n### TA 的哲学倾向最可能是\n\n**存在主义者**  \n`[四轴百分比分布自动填入]`\n\n**你是「存在主义者」—— 自我命运的执笔人**\n\n### 来源与背景\n\n存在主义是 20 世纪欧洲最重要的思想之一，主张存在先于本质。人没有预设剧本，只能在无根基的世界里，自己选择、自己承担、自己活成自己。\n\n### 你如何看待自己\n\n你不信 “我是谁” 被先天定义。自我是动词，在一次次选择、坚持、拒绝与承担中成型。你最怕活成别人期待的影子，最在意是否在真实地活自己。\n\n> 柔和建议：不必每一次都那么 “真”，偶尔松弛也不算背叛。\n\n### 你如何处事\n\n你重视真实与边界，不演、不装、不勉强。关系里先问：这是我真心想要的吗？不愿为和谐压抑自我，但若主动选择，便会坚定负责、绝不敷衍。\n\n> 柔和建议：真实不必尖锐，温和地守住自己，同样有力量。\n\n### 你如何看待世界、社会、人生\n\n世界本无意义，社会本无标准答案。正因如此，人才要亲手书写人生。你不信 “大家都这样” 就是对，只信：我选择，我负责，我存在。\n\n> 柔和建议：意义不必宏大，小而确定的快乐，也是你的意义。\n\n### 灵魂底色\n\n清醒独立，自带锋芒。你知道自由是重量，孤独是代价，却依然选择为自己而活。别人能感受到：这个人，不按剧本走。\n\n### 风险与反噬\n\n过度强调自我，容易不愿依赖、不懂示弱、把一切扛在身上。自由会变成悬空，独立会变成孤独，承担会变成内耗。\n\n> 柔和建议：允许别人接住你，依赖不是失去自由。\n\n---"},{"id":3,"name":"虚无主义者","title":"虚无主义者","tagline":"一切宏大叙事的拆解者","markdown":"## 虚无主义者\n\n### TA 的哲学倾向最可能是\n\n**虚无主义者**  \n`[四轴百分比分布自动填入]`\n\n**你是「虚无主义者」—— 一切宏大叙事的拆解者**\n\n### 来源与背景\n\n虚无主义源于 19 世纪欧洲现代性危机，核心是解构一切终极价值。它不相信神圣、崇高、必然意义，认为多数 “真理” 只是习惯、权力与幻觉。\n\n### 你如何看待自己\n\n你不被身份绑架，不被庄严包装迷惑。你清楚：很多 “意义” 都是人造的。你不愿抬高自己，也不把人生当成必须完成的使命工程。\n\n> 柔和建议：看穿之后，仍可以选择认真，这是你的自由。\n\n### 你如何处事\n\n你清醒、锐利、不盲从。一眼看穿伪装与套路，不吃 “应该”“必须” 那一套。一旦觉得一切都是表演，便会迅速失去热情，退回内心。\n\n> 柔和建议：不必全盘否定，保留一点投入，生活会更轻。\n\n### 你如何看待世界、社会、人生\n\n世界没有天然方向，社会是利益与规则的临时组合。成功、荣耀、秩序都不神圣。人生是一场无保证意义的体验，不是一条被赋予使命的路。\n\n> 柔和建议：没有终极意义也没关系，你可以创造小意义。\n\n### 灵魂底色\n\n去魅后的冷澈。不被煽动、不被收编，自带看穿本质的锋利。别人感到你冷静、真实、难以被忽悠。\n\n### 风险与反噬\n\n拆得太彻底，会连自己也拆空。难以相信、难以投入、难以坚持，最后看透一切，却无力建设任何东西。\n\n> 柔和建议：给自己一件 “愿意相信” 的小事，慢慢重建热情。\n\n---"},{"id":4,"name":"浪漫主义者","title":"浪漫主义者","tagline":"灵魂深处的燃烧者","markdown":"## 浪漫主义者\n\n### TA 的哲学倾向最可能是\n\n**浪漫主义者**  \n`[四轴百分比分布自动填入]`\n\n**你是「浪漫主义者」—— 灵魂深处的燃烧者**\n\n### 来源与背景\n\n浪漫主义兴起于 18—19 世纪欧洲，是对理性化世界的反叛。它把情感、直觉、美、激情、独特体验放在生命中心。\n\n### 你如何看待自己\n\n你不是按部就班的机器，而是被感受驱动的灵魂。真正的你，藏在心动、热泪、灵感与震颤里。没热烈活过，比失败更让你遗憾。\n\n> 柔和建议：热烈很好，平淡也珍贵，不必一直燃烧。\n\n### 你如何处事\n\n你重共鸣、真诚、审美与气氛。厌恶冰冷机械的效率交换，拒绝标准化关系。只有点燃你、触动你的人与事，才能让你长久投入。\n\n> 柔和建议：接受关系有平淡期，不代表它失去价值。\n\n### 你如何看待世界、社会、人生\n\n世界不该是冰冷系统，社会不该把人压成零件。人生价值在于深刻地感受、用力地爱、真诚地创造。你宁愿活得滚烫，也不愿活得正确却平庸。\n\n> 柔和建议：允许生活有烟火气，平凡里也有浪漫。\n\n### 灵魂底色\n\n敏感、炽热、不甘平淡。你自带生命的强度与美感，别人一眼能感到：这个人，活得很真、很深。\n\n### 风险与反噬\n\n过度追逐激情，难以承受平淡、重复、琐碎。容易被情绪裹挟，热度退去便迅速失落。最珍贵的敏感，也最容易让你受伤。\n\n> 柔和建议：给情绪一个出口，也给自己一个缓冲。\n\n---"},{"id":5,"name":"斯多葛主义者","title":"斯多葛主义者","tagline":"内在秩序的守护者","markdown":"## 斯多葛主义者\n\n### TA 的哲学倾向最可能是\n\n**斯多葛主义者**  \n`[四轴百分比分布自动填入]`\n\n**你是「斯多葛主义者」—— 内在秩序的守护者**\n\n### 来源与背景\n\n斯多葛主义源自古希腊，成熟于罗马，核心是分清可控与不可控。专注掌控内心，接纳外界无常，以节制与理性获得平静与尊严。\n\n### 你如何看待自己\n\n你不被情绪与环境牵着走。你是内心的训练者，在混乱中稳住自己。自尊不来自外界夸奖，而来自你是否守住内在秩序。\n\n> 柔和建议：稳住自己很好，也可以允许自己偶尔不稳。\n\n### 你如何处事\n\n克制、有分寸、不抱怨。遇到问题先看自己能做什么，不被情绪冲垮。你稳重、可靠、能扛事，是身边人的定心丸。\n\n> 柔和建议：偶尔表达脆弱，不会破坏你的强大。\n\n### 你如何看待世界、社会、人生\n\n世界不会顺你意，社会不会总公平。与其强求外界配合，不如修炼内心。人生的尊严，在于失控时依然站得住。\n\n> 柔和建议：接纳做不到的事，也是一种强大。\n\n### 灵魂底色\n\n安静却坚硬，内敛却强大。你自带压得住自己与局面的力量，别人感到：这个人，打不垮。\n\n### 风险与反噬\n\n过度克制，会失去柔软、失去表达、失去求助。习惯独自消化一切，把痛苦深埋。坚强保护了你，也让你难以被真正靠近。\n\n> 柔和建议：向一个人打开一点，你会更轻松。\n\n---"},{"id":6,"name":"理性主义者","title":"理性主义者","tagline":"结构世界的建模者","markdown":"## 理性主义者\n\n### TA 的哲学倾向最可能是\n\n**理性主义者**  \n`[四轴百分比分布自动填入]`\n\n**你是「理性主义者」—— 结构世界的建模者**\n\n### 来源与背景\n\n理性主义是近代哲学核心，相信世界可被逻辑、概念、原理清晰把握，不依赖零散感受与经验。\n\n### 你如何看待自己\n\n你不靠情绪冲动，而是靠思考与结构获得安全感。你追求清晰、明白、通透，无法忍受混沌与模糊。\n\n> 柔和建议：想不明白也没关系，有些事适合感受。\n\n### 你如何处事\n\n你先理问题，再谈情绪。沟通直接、边界清晰、逻辑明确。讨厌绕弯、暗示、混乱，长期不讲理的关系会让你迅速逃离。\n\n> 柔和建议：给情绪一点时间，它不是混乱，是信息。\n\n### 你如何看待世界、社会、人生\n\n世界可被拆解、理解、重建。人生困局大多不是无解，而是没想明白。你相信理性能照亮迷雾，带来秩序与方向。\n\n> 柔和建议：允许世界有不讲理的部分，你不必全部理清。\n\n### 灵魂底色\n\n清醒、条理、通透。你自带梳理世界的框架感，别人感到：这个人，思路清楚、拎得清。\n\n### 风险与反噬\n\n过度依赖分析，会轻视情感、身体、直觉、偶然。什么都算得清，却离真实的生活越来越远。\n\n> 柔和建议：偶尔跟着感觉走一次，你不会失控。\n\n---"},{"id":7,"name":"理想主义者","title":"理想主义者","tagline":"高线方向的守望者","markdown":"## 理想主义者\n\n### TA 的哲学倾向最可能是\n\n**理想主义者**  \n`[四轴百分比分布自动填入]`\n\n**你是「理想主义者」—— 高线方向的守望者**\n\n### 来源与背景\n\n理想主义是跨时代的精神倾向，相信现实之上，必有更高的应然。人生不该只贴地生存，而应朝向更善、更美、更值得的方向。\n\n### 你如何看待自己\n\n你不只为生存而活，更为方向而活。自我价值，在于不背弃心中那条高线，不向平庸妥协。\n\n> 柔和建议：高线可以温柔一点，不必对自己太苛刻。\n\n### 你如何处事\n\n你有底线、有坚持，不为眼前便利放弃原则。理解现实限制，但绝不把 “现实如此” 当作投降的理由。\n\n> 柔和建议：坚持很好，适度变通不是妥协。\n\n### 你如何看待世界、社会、人生\n\n世界可以更好，社会可以更善。人生不是只求不坏，而是努力把它拉向你认同的样子。\n\n> 柔和建议：从小处变好，也是理想的实现。\n\n### 灵魂底色\n\n清澈、向上、不肯低头。你自带把人往高处拉的力量，别人感到：这个人，有光。\n\n### 风险与反噬\n\n高线太高，容易对现实失望、对他人苛刻、对自己紧绷。最后不是败给错误，而是败给 “永远不够好”。\n\n> 柔和建议：允许自己 “足够好”，不必一直完美。\n\n---"},{"id":8,"name":"现实主义者","title":"现实主义者","tagline":"条件与局势的判断者","markdown":"## 现实主义者\n\n### TA 的哲学倾向最可能是\n\n**现实主义者**  \n`[四轴百分比分布自动填入]`\n\n**你是「现实主义者」—— 条件与局势的判断者**\n\n### 来源与背景\n\n现实主义重条件、代价、局势、可行性，不被理想遮蔽现实，清醒看待限制与边界。\n\n### 你如何看待自己\n\n你不迷信意志能战胜一切，更相信局势、资源、后果。成熟不是固执，而是知道什么能做、什么代价付不起。\n\n> 柔和建议：看清代价很好，也可以给自己一点勇气。\n\n### 你如何处事\n\n你务实、稳慎、看长远。重边界、重可持续、重落地，不搞极端、不装漂亮姿态，只做能稳住的选择。\n\n> 柔和建议：偶尔大胆一次，不必总求万无一失。\n\n### 你如何看待世界、社会、人生\n\n世界不靠愿望运转，社会不靠口号变好。人生是在限制里走出稳妥的路，不是在幻想里横冲直撞。\n\n> 柔和建议：稳妥很好，偶尔冒险也值得。\n\n### 灵魂底色\n\n冷静、通透、不自欺。你是乱局中最清醒的人，别人感到：这个人，看得透、靠得住。\n\n### 风险与反噬\n\n过度服从现实，会变得麻木、放弃争取、失去热情。最后擅长处理一切，却忘了初心。\n\n> 柔和建议：保留一件只为热爱而做的事。\n\n---"},{"id":9,"name":"功利主义者","title":"功利主义者","tagline":"整体后果的权衡者","markdown":"## 功利主义者\n\n### TA 的哲学倾向最可能是\n\n**功利主义者**  \n`[四轴百分比分布自动填入]`\n\n**你是「功利主义者」—— 整体后果的权衡者**\n\n### 来源与背景\n\n功利主义是近代伦理学核心，判断标准是整体福祉、后果好坏、总效用最大化，不只看动机纯不纯粹。\n\n### 你如何看待自己\n\n你不只求 “我站得对”，更求带来更好结果。成熟在于敢权衡、敢选择、敢承担复杂后果。\n\n> 柔和建议：结果重要，你的感受也同样重要。\n\n### 你如何处事\n\n你顾全大局、重整体收益。不追求个人道德洁癖，更愿在灰度中选择伤害最小、收益最大的方案。\n\n> 柔和建议：不必总选最优解，也可以选让你心安的解。\n\n### 你如何看待世界、社会、人生\n\n一切最终要回到谁受益、谁受损、整体变好还是变坏。人生意义在于你产生了什么真实效果。\n\n> 柔和建议：小善意没有大效果，依然有价值。\n\n### 灵魂底色\n\n理性、权衡、有担当。你不搞姿态，只看实效，别人感到：这个人，肯扛事、算得明。\n\n### 风险与反噬\n\n过度计算，会麻木个体尊严、忽视不可交换的价值。变得高效，也变得冷漠。\n\n> 柔和建议：给情感留一点不计算的空间。\n\n---"},{"id":10,"name":"原则主义者","title":"原则主义者","tagline":"底线秩序的坚守者","markdown":"## 原则主义者\n\n### TA 的哲学倾向最可能是\n\n**原则主义者**  \n`[四轴百分比分布自动填入]`\n\n**你是「原则主义者」—— 底线秩序的坚守者**\n\n### 来源与背景\n\n原则主义接近康德式义务论，相信有些底线不可动摇，不能为结果、利益、方便而妥协。\n\n### 你如何看待自己\n\n你先求心安与底线，再求成败得失。自我价值，在于守住该守的东西，不弯曲、不背叛。\n\n> 柔和建议：守住底线很好，也可以对自己温和一点。\n\n### 你如何处事\n\n你重信任、承诺、规则、正当性。不随时改口、不随意变通，宁可吃亏，也不破坏可托付的底线。\n\n> 柔和建议：原则可以坚定，态度可以柔软。\n\n### 你如何看待世界、社会、人生\n\n世界不能只看输赢，社会不能只看效率。无底线的强大更危险。人生意义，在于活成一个站得住的人。\n\n> 柔和建议：站得住不必站得累，允许自己休息。\n\n### 灵魂底色\n\n坚硬、正直、可靠。你自带不轻易弯曲的力量，别人感到：这个人，信得过。\n\n### 风险与反噬\n\n原则绝对化，会看不见复杂性、难以妥协、容易孤立。守住底线，却失去理解与温度。\n\n> 柔和建议：多看处境，少判对错，你会更从容。\n\n---"},{"id":11,"name":"人文主义者","title":"人文主义者","tagline":"人的尊严的维护者","markdown":"## 人文主义者\n\n### TA 的哲学倾向最可能是\n\n**人文主义者**  \n`[四轴百分比分布自动填入]`\n\n**你是「人文主义者」—— 人的尊严的维护者**\n\n### 来源与背景\n\n人文主义源自文艺复兴，把人的尊严、成长、理解、共情放在最高位置。\n\n### 你如何看待自己\n\n你不是工具，不是功能，而是值得被尊重、被理解、被成全的人。价值在于活出人的温度与厚度。\n\n> 柔和建议：善待别人之前，先好好善待自己。\n\n### 你如何处事\n\n你重理解、尊重、体面、成全。不把人工具化，不把关系功能化，希望彼此都更像 “人”。\n\n> 柔和建议：理解别人，也要守住自己的边界。\n\n### 你如何看待世界、社会、人生\n\n世界的意义，在于让人更像人。人生不仅是活下去，更是活得有宽度、有温度、有质感。\n\n> 柔和建议：不必拯救所有人，先照顾好自己。\n\n### 灵魂底色\n\n温柔、善意、有同理心。你自带不轻易降格他人的力量，别人感到：这个人，很暖。\n\n### 风险与反噬\n\n过度相信善意，会低估恶意与结构困境。不断为他人找理由，磨掉自己边界，最后委屈自己。\n\n> 柔和建议：善良带点锋芒，才不会被消耗。\n\n---"},{"id":12,"name":"保守主义者","title":"保守主义者","tagline":"连续秩序的承接者","markdown":"## 保守主义者\n\n### TA 的哲学倾向最可能是\n\n**保守主义者**  \n`[四轴百分比分布自动填入]`\n\n**你是「保守主义者」—— 连续秩序的承接者**\n\n### 来源与背景\n\n保守主义重视传统、秩序、连续性、经验积累，不赞成轻率推翻，相信稳定本身就是价值。\n\n### 你如何看待自己\n\n你不是破坏者，而是承接者。先学会接住传承与责任，再谈改变。价值在于稳，不在于新。\n\n> 柔和建议：稳住很好，也可以接受小变化。\n\n### 你如何处事\n\n你重可靠、分寸、连续、稳定。不喜欢突然推翻、情绪破坏，相信好东西是慢慢修、慢慢承出来的。\n\n> 柔和建议：稳定不必僵化，适度更新会更长久。\n\n### 你如何看待世界、社会、人生\n\n世界不是白纸，社会不是机器。传统与秩序藏着漫长的试错。人生意义，在于把重要的东西接稳。\n\n> 柔和建议：承接过去，也可以面向未来。\n\n### 灵魂底色\n\n稳重、踏实、能托底。你是关系与生活的定盘星，别人感到：这个人，很稳。\n\n### 风险与反噬\n\n过度守成，会看不见需要改变的压抑与不公。害怕变化，把必要革新当成危险，守住稳定却失去活力。\n\n> 柔和建议：小步改变，不会破坏你的稳定。\n\n---"},{"id":13,"name":"多元主义者","title":"多元主义者","tagline":"差异共存的维护者","markdown":"## 多元主义者\n\n### TA 的哲学倾向最可能是\n\n**多元主义者**  \n`[四轴百分比分布自动填入]`\n\n**你是「多元主义者」—— 差异共存的维护者**\n\n### 来源与背景\n\n多元主义承认世界没有唯一标准答案，不同价值、生活方式、声音都有权共存。\n\n### 你如何看待自己\n\n你不必符合单一模板，可以复杂、混合、独特。自我价值，在于保住真实的自己。\n\n> 柔和建议：包容差异，也要包容自己的不完美。\n\n### 你如何处事\n\n你包容差异、留足空间。不搞一套标准管到底，不轻易分对错，愿意给不同节奏与风格留余地。\n\n> 柔和建议：包容不等于无底线，该说不的时候可以说不。\n\n### 你如何看待世界、社会、人生\n\n世界本就复杂，健康的社会是和而不同。人生不必只有一种正确活法。\n\n> 柔和建议：允许别人不同，也允许自己坚定。\n\n### 灵魂底色\n\n开放、宽容、有弹性。你自带容纳差异的空间感，别人感到：这个人，好相处、不极端。\n\n### 风险与反噬\n\n过度包容，会失去必要底线、不敢定性、不敢划线。保护了差异，却保不住基本秩序。\n\n> 柔和建议：温和地守住底线，也是一种包容。\n\n---"},{"id":14,"name":"共同体主义者","title":"共同体主义者","tagline":"关系责任的承载者","markdown":"## 共同体主义者\n\n### TA 的哲学倾向最可能是\n\n**共同体主义者**  \n`[四轴百分比分布自动填入]`\n\n**你是「共同体主义者」—— 关系责任的承载者**\n\n### 来源与背景\n\n共同体主义认为人是关系的存在，自我在家庭、文化、责任中成型，不是孤立原子。\n\n### 你如何看待自己\n\n你不是孤立个体，而是被关系塑造、也塑造关系的人。价值在于承接与承担，不只在于自我实现。\n\n> 柔和建议：承担责任很好，也要留位置给自己。\n\n### 你如何处事\n\n你重角色、责任、承诺、彼此托底。不一切以自我方便为先，愿意为大局多扛一点、多接一点。\n\n> 柔和建议：多扛一点可以，别一直扛到透支。\n\n### 你如何看待世界、社会、人生\n\n社会不是个体拼凑，而是关系承载。真正托住人的，是不起眼却坚实的连接。人生不仅为自己活，也为共同活。\n\n> 柔和建议：共同生活很好，也要有自己的小空间。\n\n### 灵魂底色\n\n温暖、负责、有连接感。你是关系的粘合剂，别人感到：这个人，能接住事、靠得住。\n\n### 风险与反噬\n\n过度重视集体，会丢失自我边界、压抑个人需求。一直让位、一直承担，最后忘了自己真正想要什么。\n\n> 柔和建议：先满足自己，才能更好地托住别人。\n\n---"},{"id":15,"name":"个人主义者","title":"个人主义者","tagline":"自我定义的坚持者","markdown":"## 个人主义者\n\n### TA 的哲学倾向最可能是\n\n**个人主义者**  \n`[四轴百分比分布自动填入]`\n\n**你是「个人主义者」—— 自我定义的坚持者**\n\n### 来源与背景\n\n个人主义以个体自主、自我选择、边界神圣为核心，人生应由自己定义。\n\n### 你如何看待自己\n\n你不是被安排的角色，而是自己人生的主人。价值在于把人生握在自己手里。\n\n> 柔和建议：做自己的主人，也可以偶尔依靠别人。\n\n### 你如何处事\n\n你重边界、自主、自愿。不接受道德绑架，不接受 “为了你好” 的越界。只愿建立清晰、平等、互相尊重的关系。\n\n> 柔和建议：边界清晰很好，也可以留一点温暖缝隙。\n\n### 你如何看待世界、社会、人生\n\n社会应尊重个体选择，人不该被当作工具。人生意义，是活成你真正认同的样子。\n\n> 柔和建议：活成自己，不必与世界对立。\n\n### 灵魂底色\n\n独立、清晰、有棱角。你自带不被安排的力量，别人感到：这个人，有边界、有主见。\n\n### 风险与反噬\n\n过度防卫，会难以深度连接、难以信任、难以妥协。守住了自己，却错过了温暖与依靠。\n\n> 柔和建议：打开一小点，你不会失去自己。\n\n---"},{"id":16,"name":"自由主义者","title":"自由主义者","tagline":"边界与权利的平衡者","markdown":"## 自由主义者\n\n### TA 的哲学倾向最可能是\n\n**自由主义者**  \n`[四轴百分比分布自动填入]`\n\n**你是「自由主义者」—— 边界与权利的平衡者**\n\n### 来源与背景\n\n自由主义以个体自由、基本权利、规则边界、公开制度为核心，在自由与秩序间找平衡。\n\n### 你如何看待自己\n\n你既不是孤岛，也不是附庸。你需要边界、空间、选择权，并接受规则保障自由。\n\n> 柔和建议：自由与规则可以共存，不必二选一。\n\n### 你如何处事\n\n你重清晰边界、公平规则、对等权利。拒绝模糊绑架、拒绝特权越界，只在可协商、可退出的关系里合作。\n\n> 柔和建议：规则清楚很好，人情也可以有温度。\n\n### 你如何看待世界、社会、人生\n\n自由不靠善意，而靠制度与规则。真正的自由，是不被侵犯、能安心安排自己的人生。\n\n> 柔和建议：自由不是放任，是安心做自己。\n\n### 灵魂底色\n\n平衡、清醒、讲道理。你自带守自由也守秩序的力量，别人感到：这个人，明事理、有分寸。\n\n### 风险与反噬\n\n过度依赖程序，会轻视情感、传统、温度。擅长谈权利，却不擅长建立深层的共同生活。\n\n> 柔和建议：在规则里，多一点人情味。"}];
+    const TYPE_PROFILES = {"实用主义者":{"meaning":-0.25,"reason":0.65,"order":-0.1,"community":0.05},"存在主义者":{"meaning":-0.55,"reason":-0.15,"order":-0.35,"community":-0.85},"虚无主义者":{"meaning":-0.95,"reason":0.15,"order":-0.35,"community":-0.35},"浪漫主义者":{"meaning":0.45,"reason":-0.95,"order":-0.45,"community":-0.45},"斯多葛主义者":{"meaning":0.2,"reason":0.9,"order":0.45,"community":-0.15},"理性主义者":{"meaning":0.1,"reason":0.95,"order":0.15,"community":-0.1},"理想主义者":{"meaning":0.95,"reason":0.35,"order":0.1,"community":0.2},"现实主义者":{"meaning":-0.45,"reason":0.8,"order":0.3,"community":-0.05},"功利主义者":{"meaning":-0.1,"reason":0.75,"order":0.15,"community":0.75},"原则主义者":{"meaning":0.65,"reason":0.65,"order":0.95,"community":-0.05},"人文主义者":{"meaning":0.75,"reason":-0.45,"order":-0.3,"community":0.25},"保守主义者":{"meaning":0.45,"reason":0.35,"order":0.95,"community":0.85},"多元主义者":{"meaning":-0.15,"reason":-0.25,"order":-0.95,"community":-0.05},"共同体主义者":{"meaning":0.4,"reason":-0.1,"order":0.35,"community":0.95},"个人主义者":{"meaning":-0.15,"reason":-0.15,"order":-0.35,"community":-0.95},"自由主义者":{"meaning":0.1,"reason":0.55,"order":0.35,"community":-0.85}};
+    const OPTIONS = [
+      { label: "非常同意", value: 2 },
+      { label: "同意", value: 1 },
+      { label: "中立", value: 0 },
+      { label: "不太同意", value: -1 },
+      { label: "非常不同意", value: -2 },
+    ];
+    const STORAGE_KEY = "sixteen-ism-quiz-v1";
+    const AXES = [
+      ["meaning", "意义", "nihil", "虚无"],
+      ["reason", "理性", "feeling", "感性"],
+      ["order", "秩序", "plural", "多元"],
+      ["community", "共同体", "individual", "个体"],
+    ];
+
+    const form = document.getElementById("quizForm");
+    const questionList = document.getElementById("questionList");
+    const axisList = document.getElementById("axisList");
+    const rankList = document.getElementById("rankList");
+    const submitBtn = document.getElementById("submitBtn");
+    const resultPanel = document.getElementById("resultPanel");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultTagline = document.getElementById("resultTagline");
+    const resultBody = document.getElementById("resultBody");
+    const toast = document.getElementById("toast");
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function renderMarkdown(markdown) {
+      const lines = markdown.split(/\r?\n/);
+      const out = [];
+      let inQuote = false;
+      for (const raw of lines) {
+        const line = raw.trimEnd();
+        if (!line.trim()) {
+          if (inQuote) { out.push("</blockquote>"); inQuote = false; }
+          continue;
+        }
+        const heading = /^(#{2,3})\s+(.+)$/.exec(line);
+        if (heading) {
+          if (inQuote) { out.push("</blockquote>"); inQuote = false; }
+          const level = heading[1].length;
+          out.push("<h" + level + ">" + inline(heading[2]) + "</h" + level + ">");
+          continue;
+        }
+        const quote = /^>\s*(.+)$/.exec(line);
+        if (quote) {
+          if (!inQuote) { out.push("<blockquote>"); inQuote = true; }
+          out.push("<p>" + inline(quote[1]) + "</p>");
+          continue;
+        }
+        if (inQuote) { out.push("</blockquote>"); inQuote = false; }
+        out.push("<p>" + inline(line) + "</p>");
+      }
+      if (inQuote) out.push("</blockquote>");
+      return out.join("\n");
+    }
+
+    function inline(value) {
+      return escapeHtml(value)
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\`([^\`]+)\`/g, "<code>$1</code>");
+    }
+
+    function getAnswers() {
+      const answers = {};
+      for (const question of QUESTIONS) {
+        const checked = form.querySelector("input[name=q" + question.id + "]:checked");
+        if (checked) answers[question.id] = Number(checked.value);
+      }
+      return answers;
+    }
+
+    function scoreAnswers(answers) {
+      const raw = { meaning: 0, nihil: 0, reason: 0, feeling: 0, order: 0, plural: 0, community: 0, individual: 0 };
+      for (const question of QUESTIONS) {
+        const value = answers[question.id];
+        if (typeof value !== "number") continue;
+        const key = question.axis[0];
+        raw[key] += value;
+      }
+      const vector = {
+        meaning: clamp((raw.meaning - raw.nihil) / 8),
+        reason: clamp((raw.reason - raw.feeling) / 8),
+        order: clamp((raw.order - raw.plural) / 8),
+        community: clamp((raw.community - raw.individual) / 8),
+      };
+      return { raw, vector };
+    }
+
+    function clamp(value) {
+      return Math.max(-1, Math.min(1, value));
+    }
+
+    function getMatches(vector) {
+      return RESULTS.map((result) => {
+        const profile = TYPE_PROFILES[result.name] || { meaning: 0, reason: 0, order: 0, community: 0 };
+        const distance = Math.sqrt(
+          Math.pow(vector.meaning - profile.meaning, 2) +
+          Math.pow(vector.reason - profile.reason, 2) +
+          Math.pow(vector.order - profile.order, 2) +
+          Math.pow(vector.community - profile.community, 2)
+        );
+        const score = Math.max(0, Math.round((1 - distance / 4) * 100));
+        return { ...result, score, distance };
+      }).sort((a, b) => a.distance - b.distance);
+    }
+
+    function renderQuestions() {
+      questionList.innerHTML = QUESTIONS.map((question) => (
+        '<fieldset class="question">' +
+          '<div class="question-head"><div class="number">' + question.id + '</div><p>' + escapeHtml(question.text) + '</p></div>' +
+          '<div class="options">' +
+            OPTIONS.map((option) => (
+              '<label class="option"><input type="radio" name="q' + question.id + '" value="' + option.value + '" />' +
+              '<span>' + option.label + '</span></label>'
+            )).join("") +
+          '</div>' +
+        '</fieldset>'
+      )).join("");
+    }
+
+    function updateUi() {
+      const answers = getAnswers();
+      const count = Object.keys(answers).length;
+      const percent = Math.round(count / QUESTIONS.length * 100);
+      document.getElementById("progressText").textContent = "已完成 " + count + " / " + QUESTIONS.length;
+      document.getElementById("progressBar").style.width = percent + "%";
+      submitBtn.disabled = count !== QUESTIONS.length;
+      const { vector } = scoreAnswers(answers);
+      renderAxes(vector);
+      if (count === QUESTIONS.length) renderRanks(getMatches(vector).slice(0, 3));
+      else rankList.innerHTML = '<div class="rank"><span>完成全部题目后显示候选结果</span><span>' + percent + '%</span></div>';
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
+      document.getElementById("saveText").textContent = "已自动保存";
+    }
+
+    function renderAxes(vector) {
+      axisList.innerHTML = AXES.map(([leftKey, left, rightKey, right]) => {
+        const value = vector[leftKey] || 0;
+        const leftPercent = Math.round((value + 1) / 2 * 100);
+        return '<div class="axis">' +
+          '<div class="axis-top"><span>' + left + '</span><span>' + right + '</span></div>' +
+          '<div class="axis-track"><i style="left:' + leftPercent + '%"></i></div>' +
+          '<div class="axis-labels"><span>' + leftPercent + '%</span><span>' + (100 - leftPercent) + '%</span></div>' +
+        '</div>';
+      }).join("");
+    }
+
+    function renderRanks(matches) {
+      rankList.innerHTML = matches.map((match, index) => (
+        '<div class="rank"><span>' + (index + 1) + '. ' + match.name + '</span><span>' + match.score + '%</span></div>'
+      )).join("");
+    }
+
+    function showResult() {
+      const answers = getAnswers();
+      if (Object.keys(answers).length !== QUESTIONS.length) {
+        showToast("还差题目没有作答。");
+        return;
+      }
+      const { vector } = scoreAnswers(answers);
+      const matches = getMatches(vector);
+      const top = matches[0];
+      renderRanks(matches.slice(0, 3));
+      resultTitle.textContent = "你是「" + top.title + "」";
+      resultTagline.textContent = top.tagline || "你的主要倾向结果";
+      resultBody.innerHTML = renderMarkdown(top.markdown);
+      resultPanel.classList.add("show");
+      resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function makeResultText() {
+      const answers = getAnswers();
+      const { vector } = scoreAnswers(answers);
+      const matches = getMatches(vector);
+      const top = matches[0];
+      const axisLines = AXES.map(([leftKey, left, rightKey, right]) => {
+        const leftPercent = Math.round(((vector[leftKey] || 0) + 1) / 2 * 100);
+        return "- " + left + " / " + right + "：" + leftPercent + "% / " + (100 - leftPercent) + "%";
+      });
+      return [
+        "# 16题主义定位测试结果",
+        "",
+        "## 我的结果",
+        "",
+        "你是「" + top.title + "」—— " + top.tagline,
+        "",
+        "## 四轴分布",
+        "",
+        ...axisLines,
+        "",
+        "## 候选匹配",
+        "",
+        ...matches.slice(0, 3).map((match, index) => (index + 1) + ". " + match.name + "：" + match.score + "%"),
+        "",
+        "## 结果分析",
+        "",
+        top.markdown,
+      ].join("\n");
+    }
+
+    async function copyResult() {
+      const text = makeResultText();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("结果已复制。");
+      } catch {
+        showToast("浏览器禁止自动复制，请先查看结果再手动复制。");
+      }
+    }
+
+    function downloadResult() {
+      const blob = new Blob([makeResultText()], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "16ism-quiz-result.md";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function restore() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        for (const [id, value] of Object.entries(saved)) {
+          const input = form.querySelector("input[name=q" + id + "][value='" + value + "']");
+          if (input) input.checked = true;
+        }
+      } catch {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    renderQuestions();
+    restore();
+    updateUi();
+    form.addEventListener("change", updateUi);
+    submitBtn.addEventListener("click", showResult);
+    document.getElementById("copyBtn").addEventListener("click", copyResult);
+    document.getElementById("downloadBtn").addEventListener("click", downloadResult);
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      form.reset();
+      localStorage.removeItem(STORAGE_KEY);
+      resultPanel.classList.remove("show");
+      updateUi();
+      showToast("已清空。");
+    });
+  </script>
+</body>
+</html>
