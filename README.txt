@@ -1,7 +1,7 @@
 16题主义定位测试
 
 在线链接：
-https://htmlpreview.github.io/?https://gist.githubusercontent.com/Cen-Yaozu/42a75bfa471bf779dce7b6848df540ce/raw/bb05bdd7133327493e7054a824f725c8008a042d/index.html
+https://cen-yaozu.github.io/16ism-quiz-20260426/
 
 使用方式：
 1. 在线链接可直接发给别人作答。
